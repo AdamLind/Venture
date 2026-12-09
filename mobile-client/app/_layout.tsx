@@ -19,6 +19,7 @@ import {useNotificationStore} from "@/src/store/useNotificationStore";
 import {useStaffStore} from "@/src/store/useStaffStore";
 import {useBlockStore} from "@/src/store/useBlockStore";
 import {useGearStore} from "@/src/store/useGearStore";
+import {useRatingsStore} from "@/src/store/useRatingsStore";
 import {useAccountStore} from "@/src/store/useAccountStore";
 import TermsGate from "@/components/TermsGate";
 import SaveTip from "@/components/ideas/SaveTip";
@@ -93,6 +94,8 @@ function InitialLayout() {
   const loadBlocks = useBlockStore((s) => s.load);
   const gearUserId = useGearStore((s) => s.userId);
   const loadGear = useGearStore((s) => s.load);
+  const ratingsUserId = useRatingsStore((s) => s.userId);
+  const loadRatings = useRatingsStore((s) => s.load);
   const accountUserId = useAccountStore((s) => s.userId);
   const loadAccount = useAccountStore((s) => s.load);
   const connectionsUserId = useConnectionsStore((s) => s.userId);
@@ -106,6 +109,7 @@ function InitialLayout() {
     if (staffUserId !== userId) loadStaff(userId);
     if (blockUserId !== userId) loadBlocks(userId);
     if (gearUserId !== userId) loadGear(userId);
+    if (ratingsUserId !== userId) loadRatings(userId);
     if (accountUserId !== userId) loadAccount(userId);
     if (connectionsUserId !== userId) loadConnections(userId);
   }, [
@@ -120,6 +124,8 @@ function InitialLayout() {
     loadHidden,
     gearUserId,
     loadGear,
+    ratingsUserId,
+    loadRatings,
     notificationsUserId,
     loadNotifications,
     staffUserId,

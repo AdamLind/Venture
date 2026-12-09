@@ -73,6 +73,8 @@ import {
   formatMinutes,
 } from "@/components/builder/BuilderParts";
 import {showError, showInfo} from "@/src/lib/notify";
+import {useRatingsStore} from "@/src/store/useRatingsStore";
+import {RATINGS, type Rating} from "@/src/lib/ratings";
 import {type ChoiceOption, choose, confirm} from "@/src/lib/sheets";
 import {formatMoney} from "@/utils/money";
 import {useCaptureStore, useDatePhotos} from "@/src/store/useCaptureStore";
@@ -144,6 +146,16 @@ export default function ActiveDateScreen() {
   );
 
   const [wrapping, setWrapping] = useState(false);
+  // Ratings on the wrap-up (#19): saved as you tap (the date has started)
+  const myRatings = useRatingsStore((st) => st.mine);
+  const rateIt = (ideaId: number, rating: Rating | null) => {
+    if (itineraryId == null) return;
+    Haptics.selectionAsync().catch(() => {});
+    useRatingsStore
+      .getState()
+      .rate(itineraryId, ideaId, rating)
+      .catch((e) => showError("Couldn't save that", e));
+  };
   // Wrap-up: saved ideas you just did, and the ones you chose to clear off
   const savedIds = useSavedStore((s) => s.ids);
   const toggleSaved = useSavedStore((s) => s.toggle);
@@ -1071,28 +1083,62 @@ export default function ActiveDateScreen() {
           <View className="gap-2.5">
             {stops.map((s) => {
               const went = isArrived(s);
+              const ideaId = idOf(s);
+              const rated = myRatings.get(ideaId) ?? null;
               return (
                 <View
-                  key={idOf(s)}
-                  className="flex-row items-center gap-3 bg-zinc-900/80 border border-zinc-800 rounded-2xl p-2.5"
+                  key={ideaId}
+                  className="bg-zinc-900/80 border border-zinc-800 rounded-2xl p-2.5 gap-2.5"
                   style={{opacity: went ? 1 : 0.5}}
                 >
-                  <Image
-                    source={activityImage(s.activity)}
-                    style={{width: 44, height: 44, borderRadius: 10}}
-                    contentFit="cover"
-                  />
-                  <Text className="flex-1 text-white font-semibold" numberOfLines={1}>
-                    {s.activity!.title}
-                  </Text>
-                  <Ionicons
-                    name={went ? "checkmark-circle" : "remove-circle-outline"}
-                    size={20}
-                    color={went ? GREEN : "#71717a"}
-                  />
+                  <View className="flex-row items-center gap-3">
+                    <Image
+                      source={activityImage(s.activity)}
+                      style={{width: 44, height: 44, borderRadius: 10}}
+                      contentFit="cover"
+                    />
+                    <Text className="flex-1 text-white font-semibold" numberOfLines={1}>
+                      {s.activity!.title}
+                    </Text>
+                    <Ionicons
+                      name={went ? "checkmark-circle" : "remove-circle-outline"}
+                      size={20}
+                      color={went ? GREEN : "#71717a"}
+                    />
+                  </View>
+                  {/* How it was (#19): optional, private to you (and your
+                      partner when you plan together); it shapes what you're
+                      suggested next. Tap again to clear */}
+                  {went && itineraryId != null && (
+                    <View className="flex-row gap-2" accessibilityRole="radiogroup" accessibilityLabel={`How was ${s.activity!.title}?`}>
+                      {RATINGS.map((option) => {
+                        const on = rated === option.value;
+                        return (
+                          <Pressable
+                            key={option.value}
+                            onPress={() => rateIt(ideaId, on ? null : option.value)}
+                            accessibilityRole="radio"
+                            accessibilityState={{checked: on}}
+                            className={`flex-1 h-9 rounded-xl items-center justify-center border active:opacity-70 ${
+                              on ? "bg-white border-white" : "bg-zinc-950 border-zinc-700"
+                            }`}
+                          >
+                            <Text className={`text-sm font-semibold ${on ? "text-black" : "text-zinc-300"}`}>
+                              {option.label}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
+                  )}
                 </View>
               );
             })}
+            {stops.some(isArrived) && itineraryId != null && (
+              <Text className="text-zinc-500 text-xs">
+                Only you see these (and your partner). They shape what you&apos;re suggested next.
+              </Text>
+            )}
           </View>
 
           {/* On your Saved list: keep it to do again (it shows "Been there"), or clear it off */}

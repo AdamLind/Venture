@@ -32,6 +32,8 @@ import {useBlockStore} from "@/src/store/useBlockStore";
 import {useGearStore} from "@/src/store/useGearStore";
 import {missingGear, unaskedGear} from "@/src/lib/requirements";
 import GearQuestion from "@/components/builder/GearQuestion";
+import {useRatingsStore} from "@/src/store/useRatingsStore";
+import {historyScore, notAgain, recentIdeas} from "@/src/lib/ratings";
 import {useSavedStore} from "@/src/store/useSavedStore";
 import {usePartner} from "@/src/store/useConnectionsStore";
 import SurpriseRow from "@/components/dates/SurpriseRow";
@@ -271,6 +273,17 @@ export default function BuilderScreen() {
   // needing gear you've said you don't have (unless the place rents it); one
   // you searched for still shows
   const gear = useGearStore((s) => s.combined);
+  // Ratings after dates (#19) and what you've done lately (#16): Not again
+  // never comes back (a search still finds it); recent dates rank down for a
+  // while, a loved one comes back sooner; plus the quiet boost (how people
+  // who went felt). src/lib/ratings.ts
+  const ratings = useRatingsStore((s) => s.combined);
+  const ratingBoosts = useRatingsStore((s) => s.boosts);
+  const itineraries = useItineraryStore((s) => s.itineraries);
+  const recent = useMemo(() => recentIdeas(itineraries), [itineraries]);
+  useEffect(() => {
+    useRatingsStore.getState().loadBoosts();
+  }, []);
   // Searching: the matches from anywhere, best match first
   const availableActivities = useMemo(() => {
     const source = searching
@@ -285,11 +298,12 @@ export default function BuilderScreen() {
         !placed.some((p) => p.activity.idea_id === a.idea_id) &&
         !hiddenIds.has(a.idea_id) &&
         !(a.user_id && blockedIds.has(a.user_id)) &&
-        (searching || missingGear(a, gear).length === 0),
+        (searching || missingGear(a, gear).length === 0) &&
+        (searching || !notAgain(a.idea_id, ratings)),
     );
     // searchWordsNow comes from search
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activities, placed, hiddenIds, blockedIds, gear, searching, searchPool, search]);
+  }, [activities, placed, hiddenIds, blockedIds, gear, ratings, searching, searchPool, search]);
 
   const rankWeather = useMemo(() => weatherLookup(weather), [weather]);
 
@@ -355,7 +369,8 @@ export default function BuilderScreen() {
     const rank =
       placement.evaluation.score - planScore +
       preferenceScore(activity, userPrefs, placement.addedMiles) +
-      savedBoost(activity.idea_id);
+      savedBoost(activity.idea_id) +
+      historyScore(activity.idea_id, {ratings, recent, boosts: ratingBoosts});
 
     return {
       ...activity,
@@ -420,6 +435,9 @@ export default function BuilderScreen() {
     evaluation.score,
     rankWeather,
     savedBoost,
+    ratings,
+    recent,
+    ratingBoosts,
     searching,
   ]);
 
@@ -520,6 +538,7 @@ export default function BuilderScreen() {
         const hidden = useHiddenStore.getState().ids;
         const blocked = useBlockStore.getState().ids;
         const gearNow = useGearStore.getState().combined;
+        const ratingsNow = useRatingsStore.getState().combined;
         const count = (type: string) => plan.filter((p) => p.activity.activity_type === type).length;
         const scoring = {
           baseMiles: drivingMiles(plan, userPrefs),
@@ -535,7 +554,8 @@ export default function BuilderScreen() {
             !(a.user_id && blocked.has(a.user_id)) &&
             // (gear: had, or rented there; never guessed)
             missingGear(a, gearNow).length === 0 &&
-            unaskedGear(a, gearNow).length === 0,
+            unaskedGear(a, gearNow).length === 0 &&
+            !notAgain(a.idea_id, ratingsNow),
         );
         const varied = candidates.filter(
           (a: any) =>

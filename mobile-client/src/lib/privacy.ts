@@ -30,7 +30,7 @@ export const PRIVACY_SECTIONS: {title: string; body: string}[] = [
   },
   {
     title: "Your dates",
-    body: "Dates you plan (their stops, times, notes and budget), the comments on them, and photos you take during a date are saved to your account. Everyone on a date can see it and its photos, and so can your person on dates you plan. Photos can only be taken in the app while the date is happening, and you can delete yours at any time.",
+    body: "Dates you plan (their stops, times, notes and budget), the comments on them, and photos you take during a date are saved to your account. Everyone on a date can see it and its photos, and so can your person on dates you plan. Photos can only be taken in the app while the date is happening, and you can delete yours at any time. How you rate a stop afterwards (Loved it, Fine, Not again) is seen only by you and your person, and shapes what you're suggested. It's also counted, together with everyone else's and without your name, to rank ideas for others; nobody sees a score.",
   },
   {
     title: "Ideas and places you share",
