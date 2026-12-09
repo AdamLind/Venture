@@ -38,3 +38,6 @@ yarn-error.*
 *.tsbuildinfo
 
 app-example
+
+# The website, built by mobile-client/scripts/build-website.mjs (deployed by .github/workflows/website.yml)
+website/dist/

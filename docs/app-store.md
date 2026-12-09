@@ -15,8 +15,8 @@ really collects (`mobile-client/src/lib/privacy.ts`). Launch checklist: #91.
 | Secondary category | Travel |
 | Age rating | 18+ (the app requires 18+ at sign-up) |
 | Bundle ID | TODO (permanent once chosen) |
-| Privacy policy URL | TODO: https://YOUR-DOMAIN/privacy |
-| Support URL | TODO: https://YOUR-DOMAIN/support |
+| Privacy policy URL | https://YOUR-DOMAIN/privacy.html (the website: `mobile-client/scripts/build-website.mjs`; until the domain, https://adamlind.github.io/Venture/privacy.html) |
+| Support URL | https://YOUR-DOMAIN/support.html (until the domain, https://adamlind.github.io/Venture/support.html; needs `SUPPORT_EMAIL` set first) |
 | Copyright | TODO: 2026 YOUR NAME or LLC |
 
 ## Description (draft)

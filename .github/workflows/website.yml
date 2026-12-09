@@ -1,0 +1,58 @@
+# The app's website (privacy policy, terms, support, invite links), on
+# GitHub Pages. Built from the app's own text by
+# mobile-client/scripts/build-website.mjs whenever it changes.
+#
+# One-time setup: the repo's Settings › Pages › Source: GitHub Actions.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - mobile-client/scripts/build-website.mjs
+      - mobile-client/src/lib/privacy.ts
+      - mobile-client/src/lib/terms.ts
+      - mobile-client/app.json
+      - .github/workflows/website.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push replaces one that's waiting
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - id: pages
+        uses: actions/configure-pages@v5
+      # (no packages needed: the script reads the app's text files directly)
+      - name: Build
+        run: node mobile-client/scripts/build-website.mjs
+        env:
+          # "/" on a custom domain, "/Venture/" on github.io
+          SITE_BASE: ${{ steps.pages.outputs.base_path }}/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website/dist
+          include-hidden-files: true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
