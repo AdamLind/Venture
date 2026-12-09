@@ -375,6 +375,7 @@
       "exertion": "LIGHT",
       "people": [2, 8],
       "tags": ["views", "walks", "nature"],
+      "bring": ["warm-layers", "flashlight"],
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026)."
     },
@@ -438,6 +439,8 @@
       "exertion": "NONE",
       "people": [2, 6],
       "tags": ["music", "festivals", "romantic"],
+      "bring": ["blanket"],
+      "book": ["tickets"],
       "url": "https://redbuttegarden.org/",
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026). Ticket prices vary a lot by show (this is a guess)."
@@ -609,6 +612,7 @@
       "exertion": "LIGHT",
       "people": [2, 8],
       "tags": ["nature", "romantic", "casual"],
+      "bring": ["blanket"],
       "url": "https://www.sugarhousepark.org/",
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026). Hours change with the season (unknown here). Address is descriptive."
@@ -631,6 +635,7 @@
       "exertion": "LIGHT",
       "people": [2, 8],
       "tags": ["sports", "nature"],
+      "bring": ["warm-layers"],
       "safety_note": "Sled feet first, stay clear of the trees and the people walking back up, and only go when there's real snow cover.",
       "photos": [],
       "notes": "Split from the picnic idea (one activity, one place). Only when there's snow."
@@ -653,6 +658,7 @@
       "exertion": "LIGHT",
       "people": [2, 8],
       "tags": ["festivals", "walks", "romantic"],
+      "bring": ["warm-layers"],
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026). Check where the lights are this year (construction around the temple has moved them some years)."
     },
@@ -716,6 +722,7 @@
       "exertion": "LIGHT",
       "people": [2, 8],
       "tags": ["nature", "walks", "water"],
+      "needs": ["car"],
       "risks": ["WATER"],
       "safety_note": "The last bit to the falls is slick rock by moving water: take it slow.",
       "photos": [],
@@ -739,6 +746,7 @@
       "exertion": "LIGHT",
       "people": [2, 8],
       "tags": ["nature", "water", "walks"],
+      "needs": ["car"],
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026)."
     },
@@ -760,6 +768,9 @@
       "exertion": "LIGHT",
       "people": [2, 6],
       "tags": ["views", "adventure"],
+      "needs": ["car"],
+      "bring": ["warm-layers"],
+      "book": ["tickets"],
       "risks": ["HEIGHTS"],
       "safety_note": "It's much colder at the top: bring layers even in summer.",
       "photos": [],
@@ -783,6 +794,7 @@
       "exertion": "LIGHT",
       "people": [2, 6],
       "tags": ["nature", "views", "walks"],
+      "needs": ["car"],
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026). Check the road and any parking reservations or fees this year."
     },
@@ -804,6 +816,7 @@
       "exertion": "LIGHT",
       "people": [2, 6],
       "tags": ["nature", "views", "water"],
+      "needs": ["car"],
       "risks": ["REMOTE"],
       "safety_note": "Bring water and bug spray (the gnats can be fierce in late spring), and keep your distance from the bison.",
       "photos": [],
@@ -825,6 +838,8 @@
       "exertion": "NONE",
       "people": [2, 4],
       "tags": ["upscale", "romantic"],
+      "needs": ["car"],
+      "book": ["reservation"],
       "url": "https://log-haven.com",
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026). Hours from OpenStreetMap. Price is a guess. Reserve ahead."
@@ -845,6 +860,7 @@
       "exertion": "NONE",
       "people": [2, 6],
       "tags": ["brunch", "casual"],
+      "needs": ["car"],
       "url": "https://ruthsdiner.com",
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026). Hours from OpenStreetMap."
@@ -963,6 +979,7 @@
       "exertion": "NONE",
       "people": [2, 4],
       "tags": ["upscale", "romantic"],
+      "book": ["reservation"],
       "url": "https://www.hslrestaurant.com/",
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026). Hours from OpenStreetMap. Price is a guess."
@@ -1227,6 +1244,7 @@
       "exertion": "LIGHT",
       "people": [2, 8],
       "tags": ["sports"],
+      "book": ["tickets"],
       "url": "https://www.deltacenter.com/",
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026). Ticket prices vary a lot (this is a guess)."
@@ -1248,6 +1266,7 @@
       "exertion": "LIGHT",
       "people": [2, 8],
       "tags": ["sports", "festivals"],
+      "book": ["tickets"],
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026). Ticket prices vary (this is a guess)."
     },
@@ -1267,6 +1286,7 @@
       "exertion": "NONE",
       "people": [2, 4],
       "tags": ["theater", "music"],
+      "book": ["tickets"],
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026). Ticket prices vary a lot by show (this is a guess)."
     },
@@ -1286,6 +1306,7 @@
       "exertion": "NONE",
       "people": [2, 4],
       "tags": ["music", "theater"],
+      "book": ["tickets"],
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026). Ticket prices vary (this is a guess)."
     },
@@ -1305,6 +1326,7 @@
       "exertion": "NONE",
       "people": [2, 6],
       "tags": ["theater", "music", "festivals"],
+      "book": ["tickets"],
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026). Address from memory: confirm. Ticket prices vary (this is a guess)."
     },
@@ -1324,6 +1346,7 @@
       "exertion": "NONE",
       "people": [2, 8],
       "tags": ["comedy"],
+      "book": ["tickets"],
       "url": "https://www.wiseguyscomedy.com/",
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026). Show times vary (OpenStreetMap's hours weren't readable). Check the age rating of each show."
@@ -1345,6 +1368,7 @@
       "exertion": "NONE",
       "people": [2, 6],
       "tags": ["museums", "movies"],
+      "book": ["tickets"],
       "url": "http://www.clarkplanetarium.org",
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026). Hours from OpenStreetMap. Show price is a guess."
@@ -1366,6 +1390,7 @@
       "exertion": "LIGHT",
       "people": [2, 6],
       "tags": ["nature", "museums"],
+      "book": ["tickets"],
       "url": "https://livingplanetaquarium.org/",
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026). Hours from OpenStreetMap. Admission is a guess."
@@ -1388,6 +1413,8 @@
       "exertion": "LIGHT",
       "people": [2, 8],
       "tags": ["sports", "festivals", "romantic"],
+      "needs": ["skates"],
+      "rent": ["skates"],
       "url": "https://www.thegallivancenter.com/",
       "photos": [],
       "notes": "Pin from OpenStreetMap (Nov 2026). Check the rink's season, hours and rental price."
@@ -1410,6 +1437,7 @@
       "exertion": "LIGHT",
       "people": [2, 6],
       "tags": ["walks", "views", "romantic"],
+      "needs": ["car"],
       "photos": [],
       "notes": "About 35 minutes from Salt Lake. Price covers dinner (a guess). Pin is the Park City Museum on Main Street."
     }

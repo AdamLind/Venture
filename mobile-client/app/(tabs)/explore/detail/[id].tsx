@@ -4,6 +4,7 @@ import {ideaTile} from "@/src/lib/ideaTiles";
 import PhotoCredit from "@/components/ideas/PhotoCredit";
 import PhotoPickerSheet from "@/components/ideas/PhotoPickerSheet";
 import PlaceMarker from "@/components/places/PlaceMarker";
+import IdeaRequirements from "@/components/ideas/IdeaRequirements";
 import {
   View,
   Text,
@@ -567,6 +568,9 @@ export default function IdeaDetailScreen() {
               {idea.description}
             </Text>
           </View>
+
+          {/* WHAT IT TAKES (#13): gear, things to bring, booking ahead */}
+          <IdeaRequirements idea={idea} className="mb-8" />
 
           {/* GOOD TO KNOW (#81): its risks and the creator's heads-up, with
               (outdoor or risky ideas) the line that we don't verify safety.

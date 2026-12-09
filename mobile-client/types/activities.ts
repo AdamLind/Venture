@@ -27,6 +27,10 @@ export interface BaseActivity {
   image_urls: string[] | null; // DB is an array of text
   /** Credit for each photo, in image_urls' order (src/lib/images.ts PhotoCredit) */
   image_credits?: unknown[] | null;
+  /** What it takes (#13): gear, things to bring, booking (src/lib/requirements.ts) */
+  requirements?: string[] | null;
+  /** Gear the place rents out (never skips the idea) */
+  rentals?: string[] | null;
   url: string | null;
   /** The link button's title ("Menu"); null: "Website" */
   url_label?: string | null;

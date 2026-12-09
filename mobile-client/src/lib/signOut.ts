@@ -12,6 +12,7 @@ import {usePlanSeedStore} from "@/src/store/usePlanSeedStore";
 import {useNotificationStore} from "@/src/store/useNotificationStore";
 import {useStaffStore} from "@/src/store/useStaffStore";
 import {useBlockStore} from "@/src/store/useBlockStore";
+import {useGearStore} from "@/src/store/useGearStore";
 import {useAccountStore} from "@/src/store/useAccountStore";
 import {useDeviceAccounts} from "@/src/store/useDeviceAccounts";
 import {useConnectionsStore} from "@/src/store/useConnectionsStore";
@@ -29,6 +30,7 @@ function clearLocalState() {
   useNotificationStore.getState().clear();
   useStaffStore.getState().clear();
   useBlockStore.getState().clear();
+  useGearStore.getState().clear();
   useAccountStore.getState().clear();
   useConnectionsStore.getState().clear();
   useCaptureStore.getState().clear();

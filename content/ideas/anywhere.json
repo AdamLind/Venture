@@ -15,6 +15,7 @@
       "exertion": "NONE",
       "people": [2, 2],
       "tags": ["movies", "romantic"],
+      "bring": ["blanket"],
       "photos": []
     },
     {
@@ -150,6 +151,7 @@
       "exertion": "NONE",
       "people": [2, 4],
       "tags": ["nature", "romantic"],
+      "bring": ["blanket", "warm-layers"],
       "photos": []
     },
     {
@@ -166,6 +168,7 @@
       "exertion": "NONE",
       "people": [2, 2],
       "tags": ["romantic", "casual"],
+      "bring": ["blanket"],
       "photos": []
     },
     {

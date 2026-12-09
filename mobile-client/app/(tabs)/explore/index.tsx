@@ -47,6 +47,12 @@ import { IDEA_STATUS } from "@/src/lib/ideas";
 import { useStaffStore } from "@/src/store/useStaffStore";
 import type { IdeaVisibility } from "@/types/ideas";
 import { formatMoney } from "@/utils/money";
+import { useGearStore } from "@/src/store/useGearStore";
+import {
+  gearToMention,
+  requirementInfo,
+  type GearAnswers,
+} from "@/src/lib/requirements";
 
 // Shape for the map's floating preview card (GlassSurface takes style, not className)
 const glassStyles = StyleSheet.create({
@@ -74,6 +80,9 @@ interface DateIdea {
   longitude?: number | null;
   image_urls: string[];
   image_url?: string;
+  /** What it takes (#13): Explore tags gear you don't have, never hides it */
+  requirements?: string[] | null;
+  rentals?: string[] | null;
   venues?: {
     name: string;
     address: string;
@@ -220,6 +229,12 @@ const whereLabel = (item: DateIdea, userLocation: LatLng | null): string => {
   return `${miles < 10 ? miles.toFixed(1) : Math.round(miles)} mi`;
 };
 
+/** An idea's gear tag ("CAR,BOAT"): what it needs that you don't have, or haven't said */
+const needsTag = (item: DateIdea, gear: GearAnswers): string | null => {
+  const items = gearToMention(item, gear);
+  return items.length ? items.join(",") : null;
+};
+
 // --- IDEA CARD ---
 // Memoized: loading the next page (or its spinner) doesn't redraw the cards
 // already showing, only the new ones
@@ -229,6 +244,8 @@ interface IdeaCardProps {
   where: string;
   /** Open reports on it, with Staff tools on (0: none) */
   reports: number;
+  /** Gear it needs that you don't have or haven't said (#14): its tag */
+  needs: string | null;
   onOpen: (ideaId: number) => void;
 }
 
@@ -236,8 +253,11 @@ const IdeaCard = React.memo(function IdeaCard({
   item,
   where,
   reports,
+  needs,
   onOpen,
 }: IdeaCardProps) {
+  const need = needs ? needs.split(",") : [];
+  const firstNeed = need.length ? requirementInfo(need[0]) : null;
   // Its photo, or its kind's tile (src/lib/ideaTiles.ts)
   const photo = item.image_urls?.[0] || item.image_url;
   const displayImage = photo
@@ -317,6 +337,26 @@ const IdeaCard = React.memo(function IdeaCard({
               />
             </View>
           )}
+
+          {/* Gear it needs that you don't have (or haven't said): shown, not
+              hidden, since you might borrow one (the builder skips it) */}
+          {firstNeed ? (
+            <View
+              className="h-7 flex-row items-center gap-1 px-2.5 rounded-full"
+              style={CARD_PILL}
+              accessible
+              accessibilityLabel={need
+                .map((value) => requirementInfo(value)?.phrase ?? value)
+                .join(", ")}
+            >
+              <Ionicons name={firstNeed.icon} size={11} color="#93c5fd" />
+              <Text className="text-white font-bold text-xs">
+                {need.length > 1
+                  ? `${firstNeed.label} +${need.length - 1}`
+                  : firstNeed.label}
+              </Text>
+            </View>
+          ) : null}
 
           {/* Staff tools on: open reports on this idea */}
           {reports ? (
@@ -441,6 +481,8 @@ export default function ExploreScreen() {
   } | null>(null);
   const hiddenIds = useHiddenStore((s) => s.ids);
   const blockedIds = useBlockStore((s) => s.ids);
+  // Things we have (#14): cards tag gear you don't have, or haven't said
+  const gear = useGearStore((s) => s.combined);
   const notHidden = useCallback(
     (idea: DateIdea) =>
       !hiddenIds.has(idea.idea_id) &&
@@ -679,11 +721,12 @@ export default function ExploreScreen() {
           item={item}
           where={whereLabel(item, userLocation ?? null)}
           reports={reportedIdeas?.get(item.idea_id) ?? 0}
+          needs={needsTag(item, gear)}
           onOpen={openIdea}
         />
       </View>
     ),
-    [nothingNearby, userLocation, reportedIdeas, openIdea],
+    [nothingNearby, userLocation, reportedIdeas, openIdea, gear],
   );
 
   // A fresh list starts at the top, so the header should too

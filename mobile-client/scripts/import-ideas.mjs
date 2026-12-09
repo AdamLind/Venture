@@ -49,6 +49,13 @@ const FEELS = ["CALM", "UPBEAT"];
 const EXERTIONS = ["NONE", "LIGHT", "HARD"];
 const HOLIDAYS = ["VALENTINES", "INDEPENDENCE_DAY", "HALLOWEEN", "CHRISTMAS", "NEW_YEARS_EVE"];
 const RISKS = ["STRENUOUS", "HEIGHTS", "WATER", "REMOTE", "PERMIT", "GUIDE"];
+// What it takes (#13), as written in the files: needs (gear), rent (gear the
+// place rents out), bring, book. Same lists as src/lib/requirements.ts
+const NEEDS = ["car", "bike", "boat", "skates", "skis", "camping-gear", "hammock"];
+const BRING = ["blanket", "warm-layers", "swimsuit", "flashlight", "cash"];
+const BOOK = ["tickets", "reservation"];
+/** "camping-gear" -> "CAMPING_GEAR" */
+const asValue = (word) => word.toUpperCase().replace(/-/g, "_");
 const ALL_MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
 const KEY = /^[a-z0-9]+(-[a-z0-9]+)*(\/[a-z0-9]+(-[a-z0-9]+)*)+$/;
@@ -274,6 +281,14 @@ function checkFile(file, tags) {
     if (!ideaTags.length) problem("!", "no tags (it'll rarely match a vibe)");
     const risks = idea.risks ?? [];
     if (risks.some((r) => !RISKS.includes(r))) problem("✗", `risks are from ${RISKS.join(", ")}`);
+    const needs = idea.needs ?? [];
+    const rent = idea.rent ?? [];
+    const bring = idea.bring ?? [];
+    const book = idea.book ?? [];
+    for (const [name, list, allowed] of [["needs", needs, NEEDS], ["rent", rent, NEEDS], ["bring", bring, BRING], ["book", book, BOOK]]) {
+      if (!Array.isArray(list) || list.some((w) => !allowed.includes(w))) problem("✗", `${name} is a list from: ${allowed.join(", ")}`);
+    }
+    if (Array.isArray(rent) && rent.some((w) => !needs.includes(w))) problem("✗", "rent lists gear the idea needs (put it in needs too)");
     if (idea.safety_note && idea.safety_note.length > NOTE_MAX) problem("✗", `safety_note is over ${NOTE_MAX} characters`);
     if (idea.url && !/^https?:\/\/\S+$/.test(idea.url)) problem("✗", "url isn't a link");
     if (idea.url_label && !idea.url) problem("✗", "url_label without a url");
@@ -337,6 +352,8 @@ function checkFile(file, tags) {
       // Hard work is always labelled strenuous (as in the posting form)
       risk_labels: [...new Set([...risks.filter((r) => r !== "STRENUOUS"), ...(exertion === "HARD" ? ["STRENUOUS"] : [])])].sort(),
       safety_note: idea.safety_note?.trim() || null,
+      requirements: [...new Set([...needs, ...bring, ...book].map(asValue))].sort(),
+      rentals: [...new Set(rent.map(asValue))].sort(),
     };
     return {
       idea, issues, fields, place, at, photos,
@@ -473,13 +490,14 @@ const numberish = new Set(["est_price_per_person"]);
  * Columns added after ideas were first imported: left out of the
  * fingerprint while empty, so older imports don't look changed in the app
  */
-const ADDED_LATER = new Set(["url_label"]);
+const ADDED_LATER = new Set(["url_label", "requirements", "rentals"]);
+const SORTED = new Set(["risk_labels", "requirements", "rentals"]);
 const LINK_LABEL_MAX = 60;
 /** The idea columns the import writes (and compares on a re-run) */
 const FIELD_COLUMNS = [
   "title", "description", "url", "url_label", "modality", "activity_type", "environment", "weather_needs", "time_of_day",
   "est_price_per_person", "est_duration_minutes", "is_duration_variable", "feel", "exertion", "months", "holidays",
-  "min_people", "max_people", "min_age", "risk_labels", "safety_note",
+  "min_people", "max_people", "min_age", "risk_labels", "safety_note", "requirements", "rentals",
 ];
 /**
  * A fingerprint of an idea as saved: its fields, place, photos and tags. The
@@ -490,8 +508,8 @@ function fingerprint({fields, venue_id, image_urls, image_credits, tagIds}) {
   const norm = Object.fromEntries(
     FIELD_COLUMNS.map((k) => {
       const v = fields[k] ?? null;
-      return [k, v === null ? null : numberish.has(k) ? Number(v) : k === "risk_labels" ? [...v].sort() : v];
-    }).filter(([k, v]) => !(ADDED_LATER.has(k) && v === null)),
+      return [k, v === null ? null : numberish.has(k) ? Number(v) : SORTED.has(k) ? [...v].sort() : v];
+    }).filter(([k, v]) => !(ADDED_LATER.has(k) && (v === null || (Array.isArray(v) && v.length === 0)))),
   );
   // (credits came later too: only in the fingerprint when there are some)
   const credits = canonCredits(image_credits);
@@ -638,7 +656,7 @@ async function main() {
         for (const [k, v] of Object.entries({...fields, venue_id: venue.venue_id})) {
           if (k === "import_key") continue;
           const current =
-            numberish.has(k) ? Number(row[k]) : k === "risk_labels" ? [...(row[k] ?? [])].sort() : row[k];
+            numberish.has(k) ? Number(row[k]) : SORTED.has(k) ? [...(row[k] ?? [])].sort() : row[k];
           if (!same(current, v)) changes[k] = v;
         }
         // Photos: uploaded again only when the list in the file changed (a

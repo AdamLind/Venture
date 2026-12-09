@@ -62,6 +62,7 @@ import {LINK_LABEL_MAX} from "@/src/lib/links";
 import {POSTER_PROMISE} from "@/src/lib/ideaGuidelines";
 import {peopleLabel} from "@/src/lib/ideas";
 import {RISK_LABELS, SAFETY_NOTE_MAX, type RiskLabel} from "@/src/lib/safety";
+import {REQUIREMENTS, isGear, type Gear, type Requirement, type RequirementKind} from "@/src/lib/requirements";
 import {WEATHER_NEEDS_OPTIONS, type WeatherNeeds} from "@/src/lib/weatherRules";
 import {TIME_OF_DAY_LABEL, type TimeOfDay} from "@/src/lib/timeOfDay";
 import {
@@ -381,6 +382,9 @@ export default function CreateScreen() {
   const [description, setDescription] = useState("");
   const [url, setUrl] = useState("");
   const [urlLabel, setUrlLabel] = useState("");
+  // What it takes (#13): gear, things to bring, booking; and gear the place rents
+  const [requirements, setRequirements] = useState<Requirement[]>([]);
+  const [rentals, setRentals] = useState<Gear[]>([]);
   // Safety (#81): what to know before going, and a short heads-up
   const [riskLabels, setRiskLabels] = useState<RiskLabel[]>([]);
   const [safetyNote, setSafetyNote] = useState("");
@@ -665,6 +669,8 @@ export default function CreateScreen() {
         setMonths([...savedMonths].sort((a, b) => a - b));
       }
       setSafetyNote(data.safety_note ?? "");
+      setRequirements((data.requirements ?? []) as Requirement[]);
+      setRentals(((data.rentals ?? []) as string[]).filter(isGear));
       const cost = Number(data.est_price_per_person) || 0;
       setPaid(cost > 0);
       setPrice(cost > 0 ? String(cost) : "0");
@@ -754,7 +760,7 @@ export default function CreateScreen() {
     imageUri, title, whereMode, place?.name ?? null, activityType, selectedTags, feel, exertion, environment,
     weatherNeeds, timeOfDay, yearMode, months, holidays, paid, price, durationMin, isDurationVariable, groupSize,
     minPeople, maxPeople, ageChoice, minAge, description, url, urlLabel, riskLabels, safetyNote,
-    visibility,
+    requirements, rentals, visibility,
   ]);
   // What the edit started as (set once it has loaded, while rendering)
   const [baseline, setBaseline] = useState<string | null>(null);
@@ -984,6 +990,9 @@ export default function CreateScreen() {
         min_age: dbMinAge,
         risk_labels: dbRiskLabels,
         safety_note: safetyNote.trim() ? safetyNote.trim().slice(0, SAFETY_NOTE_MAX) : null,
+        requirements,
+        // (only gear it still needs)
+        rentals: rentals.filter((item) => requirements.includes(item)),
         // (an official idea keeps its review status)
         ...(officialEdit ? {} : {visibility}),
       };
@@ -1124,6 +1133,9 @@ export default function CreateScreen() {
     .filter(Boolean)
     .join(" · ");
   const safetyText = RISK_LABELS.filter((r) => riskLabels.includes(r.value) || (r.value === "STRENUOUS" && exertion === "HARD"))
+    .map((r) => r.label)
+    .join(", ");
+  const takesText = REQUIREMENTS.filter((r) => requirements.includes(r.value))
     .map((r) => r.label)
     .join(", ");
   // The strip along the top: everything so far, in a line
@@ -1851,6 +1863,70 @@ export default function CreateScreen() {
           </Text>
         </View>
       </Question>
+      <Question title="What it takes (optional)" missing={false}>
+        {(
+          [
+            {kind: "need", title: "Needs (gear to have)"},
+            {kind: "bring", title: "Bring"},
+            {kind: "book", title: "Book ahead"},
+          ] as {kind: RequirementKind; title: string}[]
+        ).map((group) => (
+          <View key={group.kind} className="mb-3">
+            <Text className="text-zinc-500 text-xs font-bold mb-2 ml-1">{group.title.toUpperCase()}</Text>
+            <View className="flex-row flex-wrap gap-2">
+              {REQUIREMENTS.filter((r) => r.kind === group.kind).map((item) => {
+                const on = requirements.includes(item.value);
+                return (
+                  <Pressable
+                    key={item.value}
+                    onPress={() =>
+                      setRequirements((prev) => (on ? prev.filter((r) => r !== item.value) : [...prev, item.value]))
+                    }
+                    accessibilityRole="checkbox"
+                    accessibilityState={{checked: on}}
+                    className={`flex-row items-center gap-1.5 px-3 py-2 rounded-xl border active:opacity-70 ${
+                      on ? "bg-blue-500/15 border-blue-500/60" : "bg-zinc-900 border-zinc-800"
+                    }`}
+                  >
+                    <Ionicons name={item.icon} size={15} color={on ? "#93c5fd" : "#a1a1aa"} />
+                    <Text className={`font-bold text-sm ${on ? "text-blue-200" : "text-zinc-400"}`}>{item.label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ))}
+        {/* Gear the place rents: the idea isn't skipped for people without it */}
+        {requirements.some(isGear) && (
+          <View className="mb-1">
+            <Text className="text-zinc-500 text-xs font-bold mb-2 ml-1">CAN PEOPLE RENT IT THERE?</Text>
+            <View className="flex-row flex-wrap gap-2">
+              {requirements.filter(isGear).map((item) => {
+                const on = rentals.includes(item);
+                const label = REQUIREMENTS.find((r) => r.value === item)?.label ?? item;
+                return (
+                  <Pressable
+                    key={item}
+                    onPress={() => setRentals((prev) => (on ? prev.filter((r) => r !== item) : [...prev, item]))}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{checked: on}}
+                    accessibilityLabel={`${label}: rentals there`}
+                    className={`flex-row items-center gap-1.5 px-3 py-2 rounded-xl border active:opacity-70 ${
+                      on ? "bg-emerald-500/10 border-emerald-400/40" : "bg-zinc-900 border-zinc-800"
+                    }`}
+                  >
+                    <Ionicons name={on ? "checkmark-circle" : "ellipse-outline"} size={15} color={on ? "#6ee7b7" : "#a1a1aa"} />
+                    <Text className={`font-bold text-sm ${on ? "text-emerald-200" : "text-zinc-400"}`}>{label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text className="text-zinc-500 text-xs mt-2 ml-1">
+              Gear the place rents never hides the idea from people who don&apos;t have their own.
+            </Text>
+          </View>
+        )}
+      </Question>
       <Question title="Safety (optional)" missing={false}>
         <View className="flex-row flex-wrap gap-2 mb-3">
           {/* Strenuous is what "A workout" means: shown (and set) from that answer */}
@@ -1906,7 +1982,7 @@ export default function CreateScreen() {
     {label: "Details", text: detailsText || "—", step: "details"},
     {
       label: "Picture",
-      text: [description ? `“${description.slice(0, 34)}${description.length > 34 ? "…" : ""}”` : null, safetyText || null]
+      text: [description ? `“${description.slice(0, 34)}${description.length > 34 ? "…" : ""}”` : null, takesText || null, safetyText || null]
         .filter(Boolean)
         .join(" · ") || "—",
       step: "story",

@@ -29,6 +29,9 @@ import {useBuilderStore} from "@/src/store/useBuilderStore";
 import {usePlanSeedStore} from "@/src/store/usePlanSeedStore";
 import {useHiddenStore} from "@/src/store/useHiddenStore";
 import {useBlockStore} from "@/src/store/useBlockStore";
+import {useGearStore} from "@/src/store/useGearStore";
+import {missingGear, unaskedGear} from "@/src/lib/requirements";
+import GearQuestion from "@/components/builder/GearQuestion";
 import {useSavedStore} from "@/src/store/useSavedStore";
 import {usePartner} from "@/src/store/useConnectionsStore";
 import SurpriseRow from "@/components/dates/SurpriseRow";
@@ -264,6 +267,10 @@ export default function BuilderScreen() {
   // (minus ones you just marked "Not interested" on their full page)
   const hiddenIds = useHiddenStore((s) => s.ids);
   const blockedIds = useBlockStore((s) => s.ids);
+  // Things we have (#14): yours and your partner's. Suggestions skip ideas
+  // needing gear you've said you don't have (unless the place rents it); one
+  // you searched for still shows
+  const gear = useGearStore((s) => s.combined);
   // Searching: the matches from anywhere, best match first
   const availableActivities = useMemo(() => {
     const source = searching
@@ -277,11 +284,12 @@ export default function BuilderScreen() {
       (a: any) =>
         !placed.some((p) => p.activity.idea_id === a.idea_id) &&
         !hiddenIds.has(a.idea_id) &&
-        !(a.user_id && blockedIds.has(a.user_id)),
+        !(a.user_id && blockedIds.has(a.user_id)) &&
+        (searching || missingGear(a, gear).length === 0),
     );
     // searchWordsNow comes from search
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activities, placed, hiddenIds, blockedIds, searching, searchPool, search]);
+  }, [activities, placed, hiddenIds, blockedIds, gear, searching, searchPool, search]);
 
   const rankWeather = useMemo(() => weatherLookup(weather), [weather]);
 
@@ -511,6 +519,7 @@ export default function BuilderScreen() {
 
         const hidden = useHiddenStore.getState().ids;
         const blocked = useBlockStore.getState().ids;
+        const gearNow = useGearStore.getState().combined;
         const count = (type: string) => plan.filter((p) => p.activity.activity_type === type).length;
         const scoring = {
           baseMiles: drivingMiles(plan, userPrefs),
@@ -523,7 +532,10 @@ export default function BuilderScreen() {
           (a: any) =>
             !plan.some((p) => p.activity.idea_id === a.idea_id) &&
             !hidden.has(a.idea_id) &&
-            !(a.user_id && blocked.has(a.user_id)),
+            !(a.user_id && blocked.has(a.user_id)) &&
+            // (gear: had, or rented there; never guessed)
+            missingGear(a, gearNow).length === 0 &&
+            unaskedGear(a, gearNow).length === 0,
         );
         const varied = candidates.filter(
           (a: any) =>
@@ -1433,6 +1445,8 @@ export default function BuilderScreen() {
                     <Text className="text-blue-400 font-semibold">See all</Text>
                   </Pressable>
                 </View>
+                {/* "Do you have a car?": once, when these need gear you haven't said */}
+                <GearQuestion ideas={firstPicks} className="mx-5 mb-3" />
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
@@ -1690,7 +1704,9 @@ export default function BuilderScreen() {
                   <Text className="text-zinc-400 mt-4">Finding what fits…</Text>
                 </View>
               ) : sortedActivities.length > 0 ? (
-                sortedActivities.map((item: any) => (
+                <>
+                {!searching && <GearQuestion ideas={sortedActivities.slice(0, 20)} />}
+                {sortedActivities.map((item: any) => (
                   <ActivityOptionCard
                     key={item.idea_id}
                     item={item}
@@ -1699,7 +1715,8 @@ export default function BuilderScreen() {
                     onPress={() => handlePlaceActivity(item)}
                     onView={() => viewIdea(item)}
                   />
-                ))
+                ))}
+                </>
               ) : searching ? (
                 <View className="py-12 items-center px-6">
                   <Ionicons name="search-outline" size={28} color="#52525b" />

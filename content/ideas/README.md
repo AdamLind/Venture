@@ -69,6 +69,10 @@ Files starting with `_` are examples and never imported: see
 | `people` | `[fewest, most]`, like `[2, 6]`; default anyone |
 | `tags` | From: brunch, cafes, casual, desserts, global, upscale · adventure, games, nature, sports, views, walks, water · comedy, festivals, movies, museums, music, theater · board games, cooking, crafts, romantic, spa |
 | `risks` | What to know: `HEIGHTS`, `WATER`, `REMOTE`, `PERMIT`, `GUIDE` |
+| `needs` | Gear it takes (#13): `car`, `bike`, `boat` (kayak or paddleboard), `skates`, `skis`, `camping-gear`, `hammock`. The builder skips it for people who said they don't have it. Car: up a canyon, out of town, or a drive, not somewhere in town people reach on foot, by bike or bus |
+| `rent` | Gear from `needs` the place rents out (`["skates"]` at a rink): never skipped for it |
+| `bring` | A note: `blanket`, `warm-layers`, `swimsuit`, `flashlight`, `cash` |
+| `book` | A note: `tickets`, `reservation` |
 | `safety_note` | A short heads-up, up to 300 characters |
 | `url` | A link: the place's site, a menu, tickets, a recipe |
 | `url_label` | The link button's title, up to 60 characters ("Menu", "The questions"). Without one it says "Website" |
